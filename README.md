@@ -24,6 +24,40 @@
 
 ---
 
+## Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/01-main-editor.png" alt="Z-Tag Multi-File ID-Tag Editor" width="100%" /><br />
+        <sub><strong>Multi-File ID-Tag Editor &amp; Optimized 1400×1400 PNG Cover Art</strong></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/02-genre-autocomplete.png" alt="Z-Tag 825-Style Instant Genre Autocomplete" width="100%" /><br />
+        <sub><strong>825-Style Instant Genre Autocomplete (First-Letter Highlight)</strong></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/04-batch-rename.png" alt="Z-Tag Smart Batch File Renamer" width="100%" /><br />
+        <sub><strong>Smart Batch File Renamer &amp; Track / Disc Helper</strong></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/05-french-settings.png" alt="Z-Tag French UI and Windows 11 Explorer Integration" width="100%" /><br />
+        <sub><strong>French UI &amp; Windows 11 Explorer Integration</strong></sub>
+      </td>
+    </tr>
+  </table>
+  <br />
+  <p>
+    <img src="assets/screenshots/03-cover-search.png" alt="Z-Tag Fullscreen Multi-Source Cover Art Search" width="96%" /><br />
+    <sub><strong>Fullscreen Multi-Source Cover Art Search</strong> — Local Folder, Apple Music, Deezer &amp; MusicBrainz / Cover Art Archive</sub>
+  </p>
+</div>
+
+---
+
 ## Why Z-Tag?
 
 Organizing a music library shouldn't require bloated installers, background services, or juggling three different apps just to clean tags, grab sharp album art, and rename tracks cleanly.
