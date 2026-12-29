@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ztag-core",
+    "crates/ztag-shell-ext",
+    "crates/ztag-stub",
+    "crates/ztag-icon-gen",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"

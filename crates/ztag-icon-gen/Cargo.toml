@@ -1,0 +1,9 @@
+[package]
+name = "ztag-icon-gen"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+resvg = "0.44"
+tiny-skia = "0.11"
+ico = "0.4"

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z-Tag</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Custom Fluent Titlebar -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-left" data-tauri-drag-region>
+        <div id="brand-icon" class="brand-icon" data-tauri-drag-region></div>
+        <span id="win-title" class="win-title" data-tauri-drag-region>Edit ID-Tag</span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-open-files" class="tb-btn" title="Open Files">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+        </button>
+        <button id="btn-open-folder" class="tb-btn" title="Open Folder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="btn-lang" class="tb-lang" title="Language">EN</button>
+        <button id="btn-settings" class="tb-btn" title="Explorer Integration">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="tb-sep"></div>
+        <button id="btn-win-min" class="tb-win-btn" aria-label="Minimize">─</button>
+        <button id="btn-win-max" class="tb-win-btn" aria-label="Maximize">□</button>
+        <button id="btn-win-close" class="tb-win-btn tb-win-close" aria-label="Close">✕</button>
+      </div>
+    </header>
+    <div id="busy-bar" class="busy-bar" aria-hidden="true"><div class="busy-bar-runner"></div></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Empty Drop State -->
+      <div id="empty-state" class="empty-state hidden">
+        <div id="empty-logo" class="empty-logo"></div>
+        <h2 id="empty-title" class="empty-title">Drop audio files or a folder here</h2>
+        <div class="empty-actions">
+          <button id="btn-empty-files" class="btn btn-primary">Open Files</button>
+          <button id="btn-empty-folder" class="btn">Open Folder</button>
+        </div>
+      </div>
+
+      <!-- Editor State -->
+      <div id="editor-state" class="editor-state">
+        <div id="tag-list" class="tag-list"></div>
+
+        <!-- Centered Add Tag & Clear All -->
+        <div class="tag-actions-center">
+          <button id="btn-add-tag" class="btn btn-min">Add Tag</button>
+          <button id="btn-clear-all" class="btn btn-min">Clear All</button>
+        </div>
+
+        <!-- Album Art Section -->
+        <section class="art-card">
+          <div id="art-heading" class="art-heading">Album Art</div>
+          <div class="art-body">
+            <div id="cover-thumb" class="cover-thumb" title="View">
+              <div id="cover-placeholder" class="cover-placeholder">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              </div>
+              <img id="cover-img" class="hidden" alt="Album Cover" />
+            </div>
+            <div class="art-meta">
+              <div id="cover-dims" class="cover-dims">No cover art</div>
+              <div id="cover-info" class="cover-info"></div>
+              <div id="cover-type" class="cover-type"></div>
+              <div class="art-buttons">
+                <button id="btn-search-cover" class="btn btn-primary btn-icon">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                  <span id="lbl-search">Search</span>
+                </button>
+                <button id="btn-add-cover" class="btn">Add From File</button>
+                <button id="btn-export-cover" class="btn btn-square hidden" title="Export Cover">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+                <button id="btn-optimize-cover" class="btn hidden" title="Optimize PNG">Optimize PNG</button>
+                <button id="btn-upscale-cover" class="btn hidden" title="Upscale to 1400×1400 PNG">Upscale 1400×1400</button>
+              </div>
+            </div>
+            <button id="btn-remove-cover" class="del-btn hidden" title="Remove Cover">×</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <button id="btn-rename" class="btn btn-icon">
+        <span>✎</span>
+        <span id="lbl-rename">Rename…</span>
+      </button>
+      <div class="footer-right">
+        <button id="btn-cancel" class="btn btn-min">Cancel</button>
+        <button id="btn-ok" class="btn btn-primary btn-min">OK</button>
+      </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Add Tag Modal -->
+    <div id="modal-add-tag" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span id="lbl-modal-add-title">Add Tag</span>
+          <button class="del-btn" data-close="modal-add-tag">×</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label" id="lbl-tag-name">Tag Name</label>
+          <input id="input-new-tag-key" class="fluent-input" list="tag-suggestions" placeholder="e.g. Composer, label, ISRC" />
+          <datalist id="tag-suggestions">
+            <option value="Artist"></option>
+            <option value="Title"></option>
+            <option value="Album"></option>
+            <option value="Track"></option>
+            <option value="Year"></option>
+            <option value="Genre"></option>
+            <option value="Disc"></option>
+            <option value="Album Artist"></option>
+            <option value="Composer"></option>
+            <option value="BPM"></option>
+            <option value="Catalog #"></option>
+            <option value="label"></option>
+            <option value="isrc"></option>
+            <option value="UPC"></option>
+            <option value="initial_key"></option>
+            <option value="comment"></option>
+          </datalist>
+          <label class="field-label" id="lbl-tag-val">Value</label>
+          <input id="input-new-tag-val" class="fluent-input" placeholder="" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="modal-add-tag" id="lbl-add-cancel">Cancel</button>
+          <button class="btn btn-primary" id="btn-confirm-add-tag">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rename + Track/Disc Helper Modal -->
+    <div id="modal-rename" class="modal-backdrop hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <span id="lbl-modal-rename-title">Z-Tag — Rename Files</span>
+          <button class="del-btn" data-close="modal-rename">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="rename-row">
+            <label class="field-label-inline" id="lbl-pattern">Pattern:</label>
+            <input id="input-rename-pattern" class="fluent-input flex-1 mono" value="%artist% - %title%" />
+          </div>
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" data-preset="%artist% - %title%">%artist% - %title%</button>
+            <button type="button" class="chip-btn" data-preset="[TITLECASE]%artist% - %title%[]" id="btn-preset-titlecase">Title Case</button>
+          </div>
+          <div class="helper-strip">
+            <button id="btn-autonum-tracks" class="btn btn-sm">Track: 01, 02, 03…</button>
+            <div class="disc-helper">
+              <span class="field-label-inline" id="lbl-disc-helper">Disc:</span>
+              <input id="input-disc-value" class="fluent-input disc-input" value="1" placeholder="1 / CD1" />
+              <button id="btn-apply-disc" class="btn btn-sm">Set All</button>
+            </div>
+          </div>
+          <div class="rename-table-wrap">
+            <table class="rename-table">
+              <thead>
+                <tr>
+                  <th id="lbl-col-current">Current filename</th>
+                  <th>→</th>
+                  <th id="lbl-col-new">New filename</th>
+                </tr>
+              </thead>
+              <tbody id="rename-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="modal-rename" id="lbl-rename-cancel">Cancel</button>
+          <button class="btn btn-primary" id="btn-confirm-rename">Apply Rename</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Explorer Integration Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span id="lbl-modal-settings-title">Windows 11 Explorer Integration</span>
+          <button class="del-btn" data-close="modal-settings">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="integration-status-box" class="status-box"></div>
+          <div class="settings-divider"></div>
+          <div class="settings-subhead" id="lbl-prefs-heading">Preferences</div>
+          <label class="pref-toggle">
+            <input id="chk-save-cover-folder" type="checkbox" />
+            <span id="lbl-save-cover-folder">Also save cover.png in album folder</span>
+          </label>
+          <div class="pref-io-row">
+            <button type="button" class="btn btn-sm flex-1" id="btn-export-settings">Export Settings</button>
+            <button type="button" class="btn btn-sm flex-1" id="btn-import-settings">Import Settings</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" id="btn-uninstall-ext">Uninstall</button>
+          <button class="btn btn-primary" id="btn-install-ext">Install</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cover Lightbox -->
+    <div id="modal-cover-view" class="modal-backdrop hidden">
+      <div class="lightbox">
+        <img id="lightbox-img" alt="Cover Full View" />
+        <button class="lightbox-close btn" data-close="modal-cover-view">×</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Build & dependencies
+target/
+node_modules/
+dist/
+release/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

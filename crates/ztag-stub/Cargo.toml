@@ -1,0 +1,8 @@
+[package]
+name = "ztag-stub"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ztag-stub"
+path = "src/main.rs"

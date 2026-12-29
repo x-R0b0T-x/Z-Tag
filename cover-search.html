@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z-Tag — Cover Search</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body class="cover-search-body">
+  <div class="cover-search-shell">
+    <header class="cover-toolbar">
+      <div class="titlebar-left">
+        <div id="cs-brand-icon" class="brand-icon"></div>
+        <span id="cs-title" class="win-title">Cover Search</span>
+      </div>
+      <div class="cover-toolbar-right">
+        <label class="cs-toggle">
+          <input id="cs-auto-convert" type="checkbox" checked />
+          <span id="cs-auto-label">PNG ≤ 1400px</span>
+        </label>
+        <label class="cs-toggle">
+          <input id="cs-upscale-small" type="checkbox" />
+          <span id="cs-upscale-label">Upscale &lt; 700px → 1400</span>
+        </label>
+        <button id="cs-back" class="btn btn-sm">← Back</button>
+      </div>
+    </header>
+    <div id="cs-busy-bar" class="busy-bar" aria-hidden="true"><div class="busy-bar-runner"></div></div>
+
+    <form id="cs-search-form" class="cs-search-bar">
+      <input id="cs-artist" class="fluent-input" type="text" placeholder="Artist" />
+      <input id="cs-album" class="fluent-input" type="text" placeholder="Album" />
+      <button id="cs-go" type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <div class="cover-frame-wrap">
+      <div id="cs-grid" class="cs-grid"></div>
+      <div id="cs-empty" class="cs-empty hidden">No covers found</div>
+
+      <div id="cs-overlay" class="cs-overlay hidden">
+        <div class="cs-spinner-card">
+          <div class="spinner"></div>
+          <div id="cs-overlay-text">Searching covers…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/cover-search.ts"></script>
+</body>
+</html>
