@@ -2,6 +2,13 @@
 
 All notable changes to **Z-Tag** are documented in this file.
 
+## [v1.0.1] - 2027-01-02
+
+### Changes since version 1.0.0
+
+#### Fixes
+- **Single-Instance Multi-File Opening**: Added `tauri-plugin-single-instance` so selecting multiple audio files in Windows Explorer and clicking **Z-Tag** in the context menu now merges all selected files into a single window instead of opening one window per file.
+
 ## [v1.0.0] - 2026-12-29
 
 ### Added

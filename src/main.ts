@@ -894,6 +894,19 @@ async function init(): Promise<void> {
     }
   });
 
+  // Merge/reload paths forwarded by secondary instances (Windows Explorer multi-select)
+  let reloadPathsTimer: number | null = null;
+  await listen('ztag-paths-updated', () => {
+    if (reloadPathsTimer !== null) {
+      window.clearTimeout(reloadPathsTimer);
+    }
+    reloadPathsTimer = window.setTimeout(async () => {
+      reloadPathsTimer = null;
+      const session = await withBusy(() => invoke<SessionData>('get_initial_session'));
+      applySession(session);
+    }, 80);
+  });
+
   // Load initial CLI files
   const initial = await withBusy(() => invoke<SessionData>('get_initial_session'));
   applySession(initial);

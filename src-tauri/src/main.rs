@@ -9,6 +9,7 @@ use cover_search::{search_all_covers, CoverSearchResult};
 use shell_install::{ExplorerIntegrationStatus, ScriptActionResult};
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use ztag_core::cover::{
     decode_base64_image, process_cover_bytes, process_cover_bytes_ex, upscale_cover_to_1400,
@@ -19,12 +20,12 @@ use ztag_core::rename::{apply_rename, preview_rename, RenameInput, RenameOp, Ren
 use ztag_core::tags::{load_session, save_session, SavePayload, SaveResult, SessionData};
 
 struct AppState {
-    initial_paths: Mutex<Vec<PathBuf>>,
+    session_paths: Mutex<Vec<PathBuf>>,
+    last_incoming: Mutex<Instant>,
 }
 
-fn collect_cli_paths() -> Vec<PathBuf> {
+fn collect_paths_from_args(args: &[String]) -> Vec<PathBuf> {
     let mut raw_paths: Vec<PathBuf> = Vec::new();
-    let args: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
     while i < args.len() {
         if args[i] == "--paths-file" {
@@ -50,10 +51,15 @@ fn collect_cli_paths() -> Vec<PathBuf> {
     expand_input_paths(&raw_paths)
 }
 
+fn collect_cli_paths() -> Vec<PathBuf> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    collect_paths_from_args(&args)
+}
+
 #[tauri::command]
 fn get_initial_session(state: State<AppState>) -> SessionData {
     let paths = state
-        .initial_paths
+        .session_paths
         .lock()
         .map(|g| g.clone())
         .unwrap_or_default();
@@ -61,9 +67,12 @@ fn get_initial_session(state: State<AppState>) -> SessionData {
 }
 
 #[tauri::command]
-fn load_paths(paths: Vec<String>) -> SessionData {
+fn load_paths(paths: Vec<String>, state: State<AppState>) -> SessionData {
     let raw: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
     let expanded = expand_input_paths(&raw);
+    if let Ok(mut cur) = state.session_paths.lock() {
+        *cur = expanded.clone();
+    }
     load_session(&expanded)
 }
 
@@ -300,10 +309,48 @@ fn main() {
     let initial = collect_cli_paths();
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
-            initial_paths: Mutex::new(initial),
+            session_paths: Mutex::new(initial),
+            last_incoming: Mutex::new(Instant::now()),
         })
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            let incoming = if argv.len() > 1 {
+                collect_paths_from_args(&argv[1..])
+            } else {
+                Vec::new()
+            };
+
+            if !incoming.is_empty() {
+                let state = app.state::<AppState>();
+                let now = Instant::now();
+                let is_same_batch = {
+                    let mut last = state.last_incoming.lock().unwrap_or_else(|e| e.into_inner());
+                    let same = now.duration_since(*last) <= Duration::from_millis(1500);
+                    *last = now;
+                    same
+                };
+
+                if let Ok(mut paths) = state.session_paths.lock() {
+                    if !is_same_batch {
+                        paths.clear();
+                    }
+                    for p in incoming {
+                        if !paths.contains(&p) {
+                            paths.push(p);
+                        }
+                    }
+                }
+
+                let _ = app.emit("ztag-paths-updated", ());
+            }
+
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.unminimize();
+                let _ = win.show();
+                let _ = win.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             if let Some(win) = app.get_webview_window("main") {
                 #[cfg(target_os = "windows")]
